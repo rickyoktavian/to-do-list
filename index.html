@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/styles.css">
+    <title>ToDoList</title>
+</head>
+<body>
+
+    <div class="container-input">
+        <h2>TO-DO-LIST</h2>
+        <form id="formulir-tugas">
+            <div><label for="nama">Nama:</label><input type="text" id="nama" required></div>
+            <div><label for="jabatan">Jabatan:</label><input type="text" id="jabatan" required></div>
+            <div><label for="tugas">Tugas:</label><input type="text" id="tugas" placeholder="Contoh: Fixing Bugs" required></div>
+            <div>
+                <label for="prioritas">Prioritas:</label>
+                <select id="prioritas" required>
+                    <option value="Tinggi">high</option>
+                    <option value="Sedang" selected>medium</option>
+                    <option value="Rendah">low</option>
+                </select>
+            </div>
+            <button type="submit">Submit</button>
+        </form>
+    </div>
+
+    <button id="tombol-hapus-semua" class="tombol-delete-all">Delete All</button>
+
+
+    <div class="container-output">
+        <h2>TO-DO</h2>
+        <div id="hasil-submit"></div>
+    </div>
+
+    <div class="container-done">
+        <h2>DONE</h2>
+        <div id="hasil-done"></div>
+    </div>
+
+
+    <script>
+        const formulir = document.getElementById('formulir-tugas');
+        const containerHasil = document.getElementById('hasil-submit');
+        const containerDone = document.getElementById('hasil-done');
+        const tombolHapusSemua = document.getElementById('tombol-hapus-semua');
+
+        formulir.addEventListener('submit', function(event) {
+            event.preventDefault(); 
+
+            const nama = document.getElementById('nama').value;
+            const jabatan = document.getElementById('jabatan').value;
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            const tanggal = new Date().toLocaleDateString('id-ID', options);
+            const tugas = document.getElementById('tugas').value;
+            const prioritas = document.getElementById('prioritas').value;
+
+            const kartuBaru = document.createElement('div');
+            kartuBaru.classList.add('kartu-tugas'); 
+
+            kartuBaru.innerHTML = `
+                <h3>${tugas}</h3>
+                <p><strong>Nama:</strong> ${nama}</p>
+                <p><strong>Jabatan:</strong> ${jabatan}</p>
+                <p><strong>Prioritas:</strong> ${prioritas}</p>
+                <p class="meta">Tanggal Dibuat: ${tanggal}</p>
+                
+                <div class="kartu-aksi">
+                    <label class="label-checkbox">
+                        <input type="checkbox" class="tugas-checkbox"> Tandai Selesai
+                    </label>
+                    <button class="tombol-kecil tombol-done">Done</button>
+                    <button class="tombol-kecil tombol-delete">Delete</button>
+                </div>
+            `;
+
+            const checkbox = kartuBaru.querySelector('.tugas-checkbox');
+            const tombolDone = kartuBaru.querySelector('.tombol-done');
+            const tombolDelete = kartuBaru.querySelector('.tombol-delete');
+
+            function tandaiSelesai() {
+                kartuBaru.classList.add('tugas-selesai'); 
+                containerDone.appendChild(kartuBaru);   
+                checkbox.disabled = true;
+                tombolDone.disabled = true;
+            }
+
+            function hapusTugas() {
+                if (confirm('Anda yakin ingin menghapus tugas ini?')) {
+                    kartuBaru.remove(); 
+                }
+            }
+
+            checkbox.addEventListener('click', tandaiSelesai);
+            tombolDone.addEventListener('click', tandaiSelesai);
+            tombolDelete.addEventListener('click', hapusTugas);
+
+            containerHasil.appendChild(kartuBaru);
+
+            formulir.reset();
+        });
+
+        tombolHapusSemua.addEventListener('click', function() {
+            if (confirm('Anda yakin ingin menghapus SEMUA tugas (yang belum selesai dan yang sudah selesai)?')) {
+                
+                containerHasil.innerHTML = '';
+                containerDone.innerHTML = '';
+            }
+        });
+    </script>
+</body>
+</html>
